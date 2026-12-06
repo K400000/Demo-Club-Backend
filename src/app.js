@@ -1,5 +1,7 @@
 import express from 'express';
 import clubsRoutes from './routes/clubs.routes.js'
+import membersRoutes from './routes/members.routes.js'
+import eventsRoutes from './routes/events.routes.js'
 import pool from './db.js'
 
 const app = express();
@@ -16,6 +18,8 @@ app.get('/health', async (req, res) => {
 });
 
 app.use('/clubs', clubsRoutes);
+app.use('/members', membersRoutes);
+app.use('/events', eventsRoutes);
 
 app.use((req, res) => {
     res.status(404).json( {

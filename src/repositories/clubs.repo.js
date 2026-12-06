@@ -49,3 +49,16 @@ export const remove = async(id) => {
     );
     return result.rowCount > 0;
 }
+
+// findmemberbyclubId
+export const findMembersByClubId = async (clubId) => {
+    const result = await pool.query(
+        `SELECT m.id, m.name, m.email, c.name AS club_name
+        FROM members m
+        INNER JOIN clubs c ON m.club_id = c.id
+        WHERE m.club_id =$1
+        ORDER BY m.id ASC`,
+        [clubId]
+    );
+    return result.rows[0];
+}

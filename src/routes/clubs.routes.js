@@ -5,13 +5,15 @@ import {
     getClubById,
     createClub,
     updateClub,
-    deleteClub
+    deleteClub,
+    getClubMembers
 } from '../controllers/clubs.controller.js'
 
 const router = Router()
 
 router.get('/', getAllClubs);
 router.get('/:id', getClubById);
+router.get('/:id/members', getClubMembers);
 router.post('/', createClub);
 router.put('/:id', updateClub);
 router.delete('/:id', deleteClub);

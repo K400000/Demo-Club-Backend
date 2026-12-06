@@ -70,3 +70,23 @@ export const deleteClub = async (req, res) => {
         res.status(500).json({message: err.message});
     }
 };
+
+export const getClubMembers = async (req, res) => {
+    try {
+        const clubId = req.params.id;
+
+        const club = await clubsRepo.findById(clubId);
+        if(!club) {
+            return res.status(404).json({message: 'Club not found'});
+        }
+        
+        const members = await clubsRepo.findMembersByClubId(clubId);
+        res.status(200).json({
+            club: club.name,
+            totalMembers: members.length,
+            members
+        });
+    } catch (err) {
+        res.status(500).json({message: err.message});
+    }
+};

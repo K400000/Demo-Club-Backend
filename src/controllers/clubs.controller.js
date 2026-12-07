@@ -25,11 +25,7 @@ export const getClubById = async (req, res, next) => {
 
 export const createClub = async (req, res, next) => {
     try {
-        const { name, description } = req.body;
-        if(!name || !name.trim()) {
-            throw new AppError('Name is required', 400);
-        }
-        const newClub = await clubsRepo.create({name: name.trim(), description});
+        const newClub = await clubsRepo.create(req.body);
         res.status(201).json(newClub);
     } catch (err) {
         next(err);
@@ -38,13 +34,7 @@ export const createClub = async (req, res, next) => {
 
 export const updateClub = async (req, res, next) => {
     try {
-        const {name, description} = req.body;
-        if(!name || !name.trim()) {
-            throw new AppError('Name is required', 400);
-        }
-
-        const updatedClub = await clubsRepo.update(req.params.id, {name: name.trim(), description})
-        
+        const updatedClub = await clubsRepo.update(req.params.id, req.body)
         if(!updatedClub) {
             throw new AppError('Club not found', 404);
         }

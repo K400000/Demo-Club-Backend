@@ -3,6 +3,9 @@ import clubsRoutes from './routes/clubs.routes.js'
 import membersRoutes from './routes/members.routes.js'
 import eventsRoutes from './routes/events.routes.js'
 import pool from './db.js'
+import { AppError } from './utils/AppError.js'
+import { errorHandler } from './middleware/errorHandler.js';
+
 
 const app = express();
 
@@ -21,10 +24,9 @@ app.use('/clubs', clubsRoutes);
 app.use('/members', membersRoutes);
 app.use('/events', eventsRoutes);
 
-app.use((req, res) => {
-    res.status(404).json( {
-        error: `ไม่พบเส้นทาง ${req.method} ${req.originUrl}`
-    })
+app.use((req, res, next) => {
+    next(new AppError(`Route ${req.originalUrl} not found`, 404))
 })
+app.use(errorHandler)
 
 export default app;

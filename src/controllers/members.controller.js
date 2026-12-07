@@ -1,28 +1,32 @@
 import * as membersRepo from '../repositories/members.repo.js'
+import { AppError } from '../utils/AppError.js';
 
-export const getAllMembers = async(req, res) => {
+export const getAllMembers = async(req, res, next) => {
     try {
         const members = await membersRepo.findAll(req.query.search);
         res.status(200).json(members);
     } catch (err) {
-        res.status(500).json({message: err.message});
+        next(err);
     }
 }
 
-export const getMemberById = async (req, res) => {
+export const getMemberById = async (req, res, next) => {
     try {
         const member = await membersRepo.findById(req.params.id);
-        if(!member) return res.status(404).json({ message: 'Member not found'});
+        if(!member) {
+            throw new AppError('Member not found', 404);
+        }
+        res.status(200).json(member);
     } catch (err) {
-        res.status(500).json({message: err.message});
+        next(err);
     }
 }
 
-export const createMember = async (req, res) => {
+export const createMember = async (req, res, next) => {
     try {
         const {name, email, password_hash, club_id} = req.body
         if(!name?.trim() || !email?.trim() || !password_hash || !club_id ) {
-            return res.status(400).json({message: 'name, email, password_hash and club_id are required'})
+            throw new AppError('name, email, password_hash and club_id are required', 400);
         }
 
         const newMember = await membersRepo.create({
@@ -33,17 +37,15 @@ export const createMember = async (req, res) => {
         })
         res.status(201).json(newMember);
     } catch (err) {
-        if(err.code === '23505') return res.status(409).json({message: 'Email already exists'});
-        if(err.code === '23503') return res.status(400).json({message: 'Invalid club_id: club does not exist'});
-        res.status(500).json({message: err.message});
+        next(err);
     }
 }
 
-export const updateMember = async (req,res) => {
+export const updateMember = async (req, res, next) => {
     try {
         const { name, email, club_id} = req.body
         if(!name?.trim() || !email?.trim() || !club_id) {
-            return res.status(400).json({message: 'name, email, and club_id are required' });
+            throw new AppError('name, email, and club_id are required', 400);
         }
 
         const updated = await membersRepo.update(req.params.id, {
@@ -51,21 +53,23 @@ export const updateMember = async (req,res) => {
             email: email.trim().toLowerCase(),
             club_id
         });
-        if(!updated) return res.status(404).json({message: 'Member not found'});
+        if(!updated) {
+            throw new AppError('Member not found', 404);
+        }
         res.status(200).json(updated)
     } catch (err) {
-        if(err.code === '23505') return res.status(409).json({message: 'Email already exists'});
-        if(err.code === '23503') return res.status(400).json({message: 'Invalid club_id: club does not exist'});
-        res.status(500).json({message: err.message});
+        next(err);
     }
 }
 
-export const deleteMember = async (req, res) => {
+export const deleteMember = async (req, res, next) => {
     try {
         const deleted = await membersRepo.remove(req.params.id);
-        if(!deleted) return res.status(404).json({message: 'Member Not found'});
+        if(!deleted) {
+            throw new AppError('Member not found', 404);
+        }
         res.status(204).send();
     } catch (err) {
-        res.status(500).json({message: err.message})
+        next(err);
     }
 };

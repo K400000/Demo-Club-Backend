@@ -2,6 +2,7 @@ import express from 'express';
 import clubsRoutes from './routes/clubs.routes.js'
 import membersRoutes from './routes/members.routes.js'
 import eventsRoutes from './routes/events.routes.js'
+import authRoutes from './routes/auth.routes.js'
 import pool from './db.js'
 import { AppError } from './utils/AppError.js'
 import { errorHandler } from './middleware/errorHandler.js';
@@ -23,6 +24,7 @@ app.get('/health', async (req, res) => {
 app.use('/clubs', clubsRoutes);
 app.use('/members', membersRoutes);
 app.use('/events', eventsRoutes);
+app.use('/auth', authRoutes);
 
 app.use((req, res, next) => {
     next(new AppError(`Route ${req.originalUrl} not found`, 404))

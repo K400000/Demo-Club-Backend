@@ -75,3 +75,20 @@ export const getClubMembers = async (req, res, next) => {
         next(err);
     }
 };
+
+export const getClubEvents = async (req, res, next) => {
+  try {
+    const clubId = req.params.id;
+    const club = await clubsRepo.findById(clubId);
+    if (!club) throw new AppError('Club not found', 404);
+
+    const events = await clubsRepo.findEventsByClubId(clubId);
+    res.status(200).json({
+      club: club.name,
+      totalEvents: events.length,
+      events,
+    });
+  } catch (err) {
+    next(err);
+  }
+};

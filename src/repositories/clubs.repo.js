@@ -62,3 +62,11 @@ export const findMembersByClubId = async (clubId) => {
     );
     return result.rows[0];
 }
+
+export const findEventsByClubId = async (clubId) => {
+  const result = await pool.query(
+    'SELECT id, title, date FROM events WHERE club_id = $1 ORDER BY date ASC',
+    [clubId]
+  );
+  return result.rows;
+};

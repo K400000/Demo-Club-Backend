@@ -1,4 +1,7 @@
 import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import { config } from './config/index.js'
 import clubsRoutes from './routes/clubs.routes.js'
 import membersRoutes from './routes/members.routes.js'
 import eventsRoutes from './routes/events.routes.js'
@@ -7,8 +10,14 @@ import pool from './db.js'
 import { AppError } from './utils/AppError.js'
 import { errorHandler } from './middleware/errorHandler.js';
 
-
 const app = express();
+
+app.use(helmet());
+
+app.use(cors({
+    origin: config.corsOrigin,
+    credentials: true
+}))
 
 app.use(express.json())
 

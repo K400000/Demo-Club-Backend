@@ -1,17 +1,41 @@
 import pool from '../db.js';
 
 // find or searching
-export const findAll = async (search) => {
-    if(search) {
-        const result = await pool.query(
-            'SELECT * FROM clubs WHERE name ILIKE $1 OR description ILIKE $1 ORDER BY id ASC',
-            [`%${search}`]
-        );
-        return result.rows;
+export const findAll = async ({ search, skip, take }) => {
+    const values = [];
+    const conditions = [];
+
+    if (search) {
+        values.push(`%${search}%`);
+        conditions.push('name ILIKE $1 OR description ILIKE $1');
     }
-    
-    const result = await pool.query('SELECT * FROM clubs ORDER BY id ASC');
-    return result.rows;
+
+    const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+    const pageValues = [...values, take, skip];
+    const limitPosition = values.length + 1;
+    const offsetPosition = values.length + 2;
+
+    const [clubsResult, countResult] = await Promise.all([
+        pool.query(
+            `SELECT id, name, description
+            FROM clubs
+            ${whereClause}
+            ORDER BY id ASC
+            LIMIT $${limitPosition} OFFSET $${offsetPosition}`,
+            pageValues
+        ),
+        pool.query(
+            `SELECT COUNT(*)::int AS total
+            FROM clubs
+            ${whereClause}`,
+            values
+        )
+    ]);
+
+    return {
+        data: clubsResult.rows,
+        total: countResult.rows[0].total
+    }
 }
 
 // findById

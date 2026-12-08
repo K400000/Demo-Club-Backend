@@ -1,11 +1,16 @@
 import * as clubsRepo from '../repositories/clubs.repo.js';
 import { AppError } from '../utils/AppError.js';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination.js';
 
 export const getAllClubs = async (req, res, next) => {
     try {
         const { search } = req.query
-        const clubs = await clubsRepo.findAll(search);
-        res.status(200).json(clubs);
+        const { page, limit, skip, take } = parsePagination(req.query);
+        const {data, total} = await clubsRepo.findAll({search, skip, take});
+        res.status(200).json({
+            data,
+            meta: buildPaginationMeta({page, limit, total})
+        });
     } catch (err) {
         next(err);
     }

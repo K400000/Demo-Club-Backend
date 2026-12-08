@@ -1,10 +1,19 @@
 import * as membersRepo from '../repositories/members.repo.js'
 import { AppError } from '../utils/AppError.js';
+import { parsePagination, buildPaginationMeta } from '../utils/pagination.js';
 
 export const getAllMembers = async(req, res, next) => {
     try {
-        const members = await membersRepo.findAll(req.query.search);
-        res.status(200).json(members);
+        const { page, limit, skip, take } = parsePagination(req.query);
+        const { data, total } = await membersRepo.findAll({
+            search: req.query.search,
+            skip,
+            take
+        });
+        res.status(200).json({
+            data,
+            meta: buildPaginationMeta({ page, limit, total })
+        });
     } catch (err) {
         next(err);
     }

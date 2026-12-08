@@ -1,27 +1,42 @@
 import pool from '../db.js';
 
-const SAFE_COLUMNS = 'm.id, m.name, m.email, m.club_id, c.name AS club_name';
+const SAFE_COLUMNS = 'id, name, email, club_id';
 
-export const findAll = async (search) => {
-    if(search) {
-        const result = await pool.query(
+export const findAll = async ({ search, skip, take }) => {
+    const values = [];
+    const conditions = [];
+
+    if (search) {
+        values.push(`%${search}%`);
+        conditions.push(`name ILIKE $1 OR email ILIKE $1`);
+    }
+
+    const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+    const pageValues = [...values, take, skip];
+    const limitPosition = values.length + 1;
+    const offsetPosition = values.length + 2;
+
+    const [membersResult, countResult] = await Promise.all([
+        pool.query(
             `SELECT ${SAFE_COLUMNS}
-            FROM members m
-            INNER JOIN clubs c ON m.club_id = c.id
-            WHERE m.name ILIKE $1 OR m.email ILIKE $1
-            ORDER BY m.id ASC`,
-            [`%${search}`]
+            FROM members
+            ${whereClause}
+            ORDER BY id ASC
+            LIMIT $${limitPosition} OFFSET $${offsetPosition}`,
+            pageValues
+        ),
+        pool.query(
+            `SELECT COUNT(*)::int AS total
+            FROM members
+            ${whereClause}`,
+            values
         )
-        return result.rows;
-    };
+    ]);
 
-    const result = await pool.query(
-        `SELECT ${SAFE_COLUMNS}
-        FROM members m
-        INNER JOIN clubs c ON m.club_id = c.id
-        ORDER BY m.id ASC`
-    );
-    return result.rows;
+    return {
+        data: membersResult.rows,
+        total: countResult.rows[0].total
+    };
 }
 
 export const findById = async (id) => {

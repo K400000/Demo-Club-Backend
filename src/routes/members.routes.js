@@ -4,10 +4,10 @@ import { authMiddleware } from '../middleware/auth.js'
 
 const router = express.Router()
 
-router.get('/', membersController.getAllMembers)
-router.get('/:id', membersController.getMemberById)
-router.post('/', authMiddleware, membersController.createMember)
-router.put('/:id', authMiddleware, membersController.updateMember)
-router.delete('/:id', authMiddleware, membersController.deleteMember)
+router.get('/', membersController.findAll)
+router.get('/:id', membersController.findById)
+router.post('/', authMiddleware, membersController.create)
+router.put('/:id', authMiddleware, membersController.update)
+router.delete('/:id', authMiddleware, membersController.remove)
 
 export default router

@@ -26,6 +26,12 @@ export const errorHandler = (err, req, res, next) => {
     if (err.code === '22P02' || err.code === '22007' || err.code === '22008') {
         return res.status(400).json({ error: 'Invalid input format' });
     }
+    if (err.code === 'P2025') {
+        return res.status(404).json({ error: 'Record not found'})
+    }
+    if (err.code === 'P2002') {
+        return res.status(409).json({ error: 'Duplicate value already exists'})
+    }
 
     // JWT Error
     if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {

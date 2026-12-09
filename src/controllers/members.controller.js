@@ -2,11 +2,15 @@ import * as membersRepo from '../repositories/members.repo.js'
 import { AppError } from '../utils/AppError.js';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination.js';
 
-export const getAllMembers = async(req, res, next) => {
+export const findAll = async(req, res, next) => {
     try {
+        const { search, q, club_id, sort, order } = req.query;
         const { page, limit, skip, take } = parsePagination(req.query);
         const { data, total } = await membersRepo.findAll({
-            search: req.query.search,
+            search: search || q,
+            clubId: club_id,
+            sort,
+            order,
             skip,
             take
         });
@@ -19,7 +23,7 @@ export const getAllMembers = async(req, res, next) => {
     }
 }
 
-export const getMemberById = async (req, res, next) => {
+export const findById = async (req, res, next) => {
     try {
         const member = await membersRepo.findById(req.params.id);
         if(!member) {
@@ -31,7 +35,7 @@ export const getMemberById = async (req, res, next) => {
     }
 }
 
-export const createMember = async (req, res, next) => {
+export const create = async (req, res, next) => {
     try {
         const {name, email, password_hash, club_id} = req.body
         if(!name?.trim() || !email?.trim() || !password_hash || !club_id ) {
@@ -41,8 +45,8 @@ export const createMember = async (req, res, next) => {
         const newMember = await membersRepo.create({
             name: name.trim(),
             email: email.trim().toLowerCase(),
-            password_hash,
-            club_id
+            passwordHash: password_hash,
+            clubId: club_id
         })
         res.status(201).json(newMember);
     } catch (err) {
@@ -50,7 +54,7 @@ export const createMember = async (req, res, next) => {
     }
 }
 
-export const updateMember = async (req, res, next) => {
+export const update = async (req, res, next) => {
     try {
         const { name, email, club_id} = req.body
         if(!name?.trim() || !email?.trim() || !club_id) {
@@ -60,7 +64,7 @@ export const updateMember = async (req, res, next) => {
         const updated = await membersRepo.update(req.params.id, {
             name: name.trim(),
             email: email.trim().toLowerCase(),
-            club_id
+            clubId: club_id
         });
         if(!updated) {
             throw new AppError('Member not found', 404);
@@ -71,7 +75,7 @@ export const updateMember = async (req, res, next) => {
     }
 }
 
-export const deleteMember = async (req, res, next) => {
+export const remove = async (req, res, next) => {
     try {
         const deleted = await membersRepo.remove(req.params.id);
         if(!deleted) {

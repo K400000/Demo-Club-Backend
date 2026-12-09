@@ -2,11 +2,11 @@ import * as clubsRepo from '../repositories/clubs.repo.js';
 import { AppError } from '../utils/AppError.js';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination.js';
 
-export const getAllClubs = async (req, res, next) => {
+export const findAll = async (req, res, next) => {
     try {
-        const { search } = req.query
+        const { search, sort, order } = req.query
         const { page, limit, skip, take } = parsePagination(req.query);
-        const {data, total} = await clubsRepo.findAll({search, skip, take});
+        const {data, total} = await clubsRepo.findAll({search, sort, order, skip, take});
         res.status(200).json({
             data,
             meta: buildPaginationMeta({page, limit, total})
@@ -16,7 +16,7 @@ export const getAllClubs = async (req, res, next) => {
     }
 }
 
-export const getClubById = async (req, res, next) => {
+export const findById = async (req, res, next) => {
     try {
         const club = await clubsRepo.findById(req.params.id);
         if (!club) {
@@ -28,7 +28,7 @@ export const getClubById = async (req, res, next) => {
     }
 }
 
-export const createClub = async (req, res, next) => {
+export const create = async (req, res, next) => {
     try {
         const newClub = await clubsRepo.create(req.body);
         res.status(201).json(newClub);
@@ -37,7 +37,7 @@ export const createClub = async (req, res, next) => {
     }
 }
 
-export const updateClub = async (req, res, next) => {
+export const update = async (req, res, next) => {
     try {
         const updatedClub = await clubsRepo.update(req.params.id, req.body)
         if(!updatedClub) {
@@ -49,7 +49,7 @@ export const updateClub = async (req, res, next) => {
     }
 }
 
-export const deleteClub = async (req, res, next) => {
+export const remove = async (req, res, next) => {
     try {
         const deleted = await clubsRepo.remove(req.params.id);
         if(!deleted){
@@ -61,7 +61,7 @@ export const deleteClub = async (req, res, next) => {
     }
 };
 
-export const getClubMembers = async (req, res, next) => {
+export const findMembersByClubId = async (req, res, next) => {
     try {
         const clubId = req.params.id;
 
@@ -81,7 +81,7 @@ export const getClubMembers = async (req, res, next) => {
     }
 };
 
-export const getClubEvents = async (req, res, next) => {
+export const findEventsByClubId = async (req, res, next) => {
   try {
     const clubId = req.params.id;
     const club = await clubsRepo.findById(clubId);

@@ -4,23 +4,23 @@ import { clubSchema } from '../schemas/club.schema.js'
 import { authMiddleware } from '../middleware/auth.js'
 
 import {
-    getAllClubs,
-    getClubById,
-    createClub,
-    updateClub,
-    deleteClub,
-    getClubMembers,
-    getClubEvents
+    findAll,
+    findById,
+    create,
+    update,
+    remove,
+    findMembersByClubId,
+    findEventsByClubId
 } from '../controllers/clubs.controller.js'
 
 const router = express.Router()
 
-router.get('/', getAllClubs);
-router.get('/:id', getClubById);
-router.get('/:id/members', getClubMembers);
-router.get('/:id/events', getClubEvents);
-router.post('/', authMiddleware, validate(clubSchema),createClub);
-router.put('/:id', authMiddleware, validate(clubSchema), updateClub);
-router.delete('/:id', authMiddleware,deleteClub);
+router.get('/', findAll);
+router.get('/:id', findById);
+router.get('/:id/members', findMembersByClubId);
+router.get('/:id/events', findEventsByClubId);
+router.post('/', authMiddleware, validate(clubSchema),create);
+router.put('/:id', authMiddleware, validate(clubSchema), update);
+router.delete('/:id', authMiddleware,remove);
 
 export default router;

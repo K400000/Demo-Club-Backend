@@ -1,31 +1,52 @@
-import pool from '../db.js'
+import prisma from '../lib/prisma.js'
+
+const LOGIN_MEMBER_SELECT = {
+    id: true,
+    email: true,
+    name: true,
+    password_hash: true,
+    role: true,
+    club_id: true,
+}
+
+const SAFE_MEMBER_SELECT = {
+    id: true,
+    email: true,
+    name: true,
+    role: true,
+    club_id: true,
+}
 
 export const findByEmail = async (email) => {
-    const result = await pool.query(
-        `SELECT id,name,email,password_hash,club_id
-        FROM members
-        WHERE email = $1`,
-        [email]
-    );
-    return result.rows[0]
+    return prisma.members.findUnique({
+        where: { email },
+        select: { id: true },
+    })
+}
+
+export const findByEmailWithPassword = async (email) => {
+    return prisma.members.findUnique({
+        where: { email },
+        select: LOGIN_MEMBER_SELECT,
+    })
 }
 
 export const findById = async (id) => {
-    const result = await pool.query(
-        `SELECT id, name, email, club_id
-        FROM members
-        WHERE id = $1`,
-        [id]
-    );
-    return result.rows[0];
+    return prisma.members.findUnique({
+        where: { id: Number(id) },
+        select: SAFE_MEMBER_SELECT,
+    })
 }
 
-export const createMember = async ({name, email, password_hash, club_id}) => {
-    const result = await pool.query(
-        `INSERT INTO members (name, email, password_hash, club_id)
-        VALUES ($1, $2, $3, $4)
-        RETURNING id, name, email, club_id`,
-        [name, email, password_hash, club_id]
-    );
-    return result.rows[0]
+export const createMember = async ({ name, email, password_hash, club_id, role = 'MEMBER' }) => {
+    return prisma.members.create({
+        data: {
+            name,
+            email,
+            password_hash,
+            role,
+            club_id: Number(club_id),
+        },
+        select: SAFE_MEMBER_SELECT,
+    })
 }

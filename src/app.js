@@ -7,6 +7,7 @@ import membersRoutes from './routes/members.routes.js'
 import eventsRoutes from './routes/events.routes.js'
 import authRoutes from './routes/auth.routes.js'
 import pool from './db.js'
+import cookieParser from 'cookie-parser';
 import { AppError } from './utils/AppError.js'
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -19,7 +20,8 @@ app.use(cors({
     credentials: true
 }))
 
-app.use(express.json())
+app.use(express.json());
+app.use(cookieParser());
 
 app.get('/health', async (req, res) => {
     try {

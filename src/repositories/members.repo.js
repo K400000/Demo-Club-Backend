@@ -1,4 +1,4 @@
-import pool from '../db.js';
+import prisma from '../lib/prisma.js';
 
 const SORT_COLUMNS = {
     id: 'id',
@@ -10,6 +10,7 @@ const SAFE_MEMBER_SELECT = {
   id: true,
   name: true,
   email: true,
+  role: true,
   club_id: true,
   clubs: {
     select: {
@@ -117,7 +118,11 @@ export const findById = async (id) => {
 export const create = async ({name, email, passwordHash, clubId}) => {
   return prisma.members.create({
     data: {
-      name, email, password_hash: passwordHash, club_id: clubId? Number(clubId): null,
+      name,
+      email,
+      password_hash: passwordHash,
+      role: 'MEMBER',
+      club_id: Number(clubId),
     },
     select: SAFE_MEMBER_SELECT
   })

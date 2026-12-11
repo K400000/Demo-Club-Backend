@@ -13,14 +13,17 @@ import {
     findEventsByClubId
 } from '../controllers/clubs.controller.js'
 
+import { protect , authorize } from '../middleware/auth.js'
+
+
 const router = express.Router()
 
 router.get('/', findAll);
 router.get('/:id', findById);
 router.get('/:id/members', findMembersByClubId);
 router.get('/:id/events', findEventsByClubId);
-router.post('/', authMiddleware, validate(clubSchema),create);
-router.put('/:id', authMiddleware, validate(clubSchema), update);
-router.delete('/:id', authMiddleware,remove);
+router.post('/', protect, authorize('ADMIN') ,authMiddleware, validate(clubSchema),create);
+router.put('/:id', protect, authorize('ADMIN'), authMiddleware, validate(clubSchema), update);
+router.delete('/:id', protect, authorize('ADMIN'), authMiddleware,remove);
 
 export default router;

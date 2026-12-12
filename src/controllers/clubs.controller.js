@@ -1,6 +1,8 @@
 import * as clubsRepo from '../repositories/clubs.repo.js';
 import { AppError } from '../utils/AppError.js';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination.js';
+import fs from 'fs/promises';
+import path from 'path';
 
 export const findAll = async (req, res, next) => {
     try {
@@ -97,3 +99,38 @@ export const findEventsByClubId = async (req, res, next) => {
     next(err);
   }
 };
+
+export const uploadLogo = async (req, res, next) => {
+    try {
+        const {id} = req.params;
+
+        if(!req.file) {
+            throw new AppError('Please uplload an image file (field: logo)', 400);
+        }
+        
+        const existingClub = await clubsRepo.findClubById(id);
+        if(!existingClub) {
+            await fs.unlink(req.file.path).catch(() => {});
+            throw new AppError(`Club with ID ${id} not found`, 404);
+        }
+
+        const newLogoUrl = `/uploads/clubs/${req.file.filename}`;
+
+        const updatedClub = await clubsRepo.updateClubLogo(id, newLogoUrl);
+
+        if(existingClub.logo_url) {
+            const oldFilePath = path.join(process.cwd(), existingClub.logo_url.replace(/^\//, ''))
+            await fs.unlink(oldFilePath).catch(() => {})
+        }
+
+        res.status(200).json({
+            message: 'Club logo uploaded sucessfully',
+            data: updatedClub,
+        })
+    } catch (err) {
+        if(req.file?.path) {
+            await fs.unlink(req.file.path).catch(() => {});
+        }
+        next(err);
+    }
+}

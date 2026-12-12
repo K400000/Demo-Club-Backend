@@ -7,6 +7,7 @@ import membersRoutes from './routes/members.routes.js'
 import eventsRoutes from './routes/events.routes.js'
 import authRoutes from './routes/auth.routes.js'
 import pool from './db.js'
+import path from 'path'
 import cookieParser from 'cookie-parser';
 import { AppError } from './utils/AppError.js'
 import { errorHandler } from './middleware/errorHandler.js';
@@ -32,6 +33,7 @@ app.get('/health', async (req, res) => {
     }
 });
 
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 app.use('/clubs', clubsRoutes);
 app.use('/members', membersRoutes);
 app.use('/events', eventsRoutes);

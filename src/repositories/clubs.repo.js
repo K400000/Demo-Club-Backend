@@ -98,3 +98,28 @@ export const findEventsByClubId = async (clubId) => {
   );
   return result.rows;
 };
+
+export const updateClubLogo = async (id, logoUrl) => {
+    return await prisma.clubs.update({
+        where: { id: Number(id) },
+        data: { logo_url: logoUrl },
+        select: {
+            id: true,
+            name: true,
+            description: true,
+            logo_url: true
+        }
+    })
+}
+
+export const findClubById = async (id) => {
+  return await prisma.clubs.findUnique({
+    where: { id: Number(id) },
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      logo_url: true,
+    },
+  });
+};

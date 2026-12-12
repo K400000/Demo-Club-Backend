@@ -1,6 +1,18 @@
 import { ZodError } from 'zod';
+import { AppError } from '../utils/AppError.js';
+import multer from 'multer';
 
 export const errorHandler = (err, req, res, next) => {
+    if (err instanceof multer.MulterError) {
+        if(err.code === 'LIMIT_FILE_SIZE') {
+            return res.status(400).json({
+                err: 'File too large. Maximum allowed size is 2MB',
+            });
+        }
+        return res.status(400).json({
+            err: `Upload error: ${err.message}`
+        })
+    }
     if(err instanceof ZodError) {
         return res.status(400).json({
             error: 'Validation failed',
@@ -8,6 +20,12 @@ export const errorHandler = (err, req, res, next) => {
                 field: issue.path.join('.'),
                 message: issue.message
             }))
+        })
+    }
+
+    if(err instanceof AppError) {
+        return res.status(err.statusCode).json({
+            err: err.message
         })
     }
     

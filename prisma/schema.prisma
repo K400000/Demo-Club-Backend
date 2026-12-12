@@ -11,6 +11,7 @@ model clubs {
   id          Int       @id @default(autoincrement())
   name        String    @unique
   description String?
+  logo_url    String?
   events      events[]
   members     members[]
 }

@@ -69,45 +69,52 @@ export const remove = async (id) => {
 
 export const registerMemberToEvent = async (eventId, memberId) => {
   return await prisma.$transaction(async(tx) => {
-    const event = await tx.events.findUnique({
-      where: { id: Number(eventId) },
-      include: {
-        _count: {
-          select: { registrations: true}
-        }
+    const eId = Number(eventId);
+    const mId = Number(memberId);
+
+    const updated = await tx.events.updateMany({
+      where: {
+        id: eId,
+        registered_count: {
+          lt: tx.events.fields.capacity, // เงื่อนไข: คนสมัครต้องน้อยกว่า capacity เท่านั้น
+        },
+      },
+      data: {
+        registered_count: {
+          increment: 1, // บวกเพิ่ม 1 ทันทีในระดับ SQL
+        },
+      },
+    });
+
+    if (updated.count === 0) {
+      const eventExists = await tx.events.findUnique({
+        where: { id: eId },
+        select: { id: true },
+      });
+
+      if (!eventExists) {
+        throw new AppError(`Event with ID ${eventId} not found`, 404);
       }
-    })
-
-    if (!event) {
-      throw new AppError(`Event with ID ${eventId} not found`, 404);
-    }
-
-    if (event._count.registrations >= event.capacity) {
       throw new AppError('Event is already at full capacity', 400);
     }
 
-    const existingReg = await tx.eventRegistration.findUnique({
-      where: {
-        event_id_member_id: {
-          event_id: Number(eventId),
-          member_id: Number(memberId)
-        }
+    try {
+      return await tx.eventRegistration.create({
+        data: {
+          event_id: eId,
+          member_id: mId,
+        },
+        include: {
+          event: { select: { id: true, title: true, capacity: true, registered_count: true } },
+          member: { select: { id: true, name: true, email: true } },
+        },
+      });
+    } catch (err) {
+      
+      if (err.code === 'P2002') {
+        throw new AppError('You are already registered for this event', 409);
       }
-    })
-
-    if(existingReg) {
-      throw new AppError('You are already registered for this event', 409);
+      throw err;
     }
-
-    return await tx.eventRegistration.create({
-      data: {
-        event_id: Number(eventId),
-        member_id: Number(memberId),
-      },
-      include: {
-        event: { select: { id: true, title: true, capacity: true}},
-        member: { select: { id: true, name: true, email: true}},
-      }
-    })
-  })
-}
+  });
+};

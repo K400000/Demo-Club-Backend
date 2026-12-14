@@ -1,6 +1,7 @@
 import { ZodError } from 'zod';
 import { AppError } from '../utils/AppError.js';
 import multer from 'multer';
+import { logger } from '../lib/logger.js'
 
 export const errorHandler = (err, req, res, next) => {
     if (err instanceof multer.MulterError) {
@@ -59,5 +60,16 @@ export const errorHandler = (err, req, res, next) => {
     console.error('UNHANDLED ERROR: ', err);
     return res.status(500).json({
         error: 'Internal server error'
+    })
+
+    logger.error({
+        err,
+        method: req.method,
+        url: req.isOperationalUrl,
+    },
+     'Unhandled Server Error'
+    );
+    return res.status(500).json({
+        err: 'Internal Server Error'
     })
 }   

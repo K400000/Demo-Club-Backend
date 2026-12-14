@@ -13,8 +13,14 @@ import { AppError } from './utils/AppError.js'
 import { errorHandler } from './middleware/errorHandler.js';
 import pinoHttp from 'pino-http';
 import { logger } from './lib/logger.js'
+import swaggerUi from 'swagger-ui-express';
+import swaggerSpec from './config/swagger.js';
 
 const app = express();
+
+if (process.env.NODE_ENV !== 'test') {
+    app.use(pinoHttp({ logger }));
+}
 
 app.use(helmet());
 
@@ -54,6 +60,8 @@ app.get('/health', async (req, res) => {
         res.status(500).json({status: 'error', message: err.message})
     }
 });
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 app.use('/clubs', clubsRoutes);

@@ -1,3 +1,4 @@
+import 'dotenv/config';
 const requiredEnv = ['DATABASE_URL', 'JWT_SECRET'];
 
 for (const key of requiredEnv) {

@@ -11,6 +11,7 @@ import path from 'path'
 import cookieParser from 'cookie-parser';
 import { AppError } from './utils/AppError.js'
 import { errorHandler } from './middleware/errorHandler.js';
+import crypto from 'node:crypto'
 import pinoHttp from 'pino-http';
 import { logger } from './lib/logger.js'
 import swaggerUi from 'swagger-ui-express';
@@ -33,24 +34,17 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.use(
-    pinoHttp({
-        logger,
-        customLogLevel:( req, res, err) => {
-            if(res.statusCode >= 500 || err) return 'error';
-            if(res.statusCode >= 400) return 'warn';
-            return 'info';
-        },
-        serializers: {
-            req: (req) => ({
-                method: req.method,
-                url: req.url,
-            }),
-            res: (res) => ({
-                statusCode: res.statusCode,
-            }),
-        }
-    })
-)
+  pinoHttp({
+    logger,
+    enabled: process.env.NODE_ENV !== 'test',
+    genReqId: (req) => req.headers['x-request-id'] || crypto.randomUUID(),
+    customLogLevel: (req, res, err) => {
+      if (res.statusCode >= 500 || err) return 'error';
+      if (res.statusCode >= 400) return 'warn';
+      return 'info';
+    },
+  })
+);
 
 app.get('/health', async (req, res) => {
     try {

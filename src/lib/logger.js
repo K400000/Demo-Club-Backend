@@ -5,7 +5,8 @@ const isDev = process.env.NODE_ENV !== 'production';
 export const logger = pino({
     level: process.env.LOG_LEVEL || (isDev ? 'debug' : 'info'),
     redact: {
-        paths: ['req.headers.authorization', 'rea.headers.cookie', '*.password', '*.password_hash'],
+        // แก้ rea -> req แล้ว
+        paths: ['req.headers.authorization', 'req.headers.cookie', '*.password', '*.password_hash'],
         censor: '[REDACTED]',
     },
     ...(isDev && {
@@ -18,4 +19,6 @@ export const logger = pino({
             }
         }
     })
-})
+});
+
+export default logger;

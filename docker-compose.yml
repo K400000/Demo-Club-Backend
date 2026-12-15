@@ -1,0 +1,57 @@
+services:
+  # 1. บริการฐานข้อมูล PostgreSQL
+  db:
+    image: postgres:16-alpine
+    container_name: club-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: club_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d club_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. บริการ Redis (In-Memory Cache)
+  redis:
+    image: redis:7-alpine
+    container_name: club-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # 3. บริการ Node.js Express API ของเรา
+  api:
+    build: .
+    container_name: club-api
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://postgres:password123@db:5432/club_db?schema=public
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: super_key_for_club_api_2026_change_me
+      JWT_EXPIRES_IN: 7d
+      JWT_REFRESH_SECRET: your_different_super_secret_refresh_key_67890
+      CLIENT_URL: http://localhost:5173
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

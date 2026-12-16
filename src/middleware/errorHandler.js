@@ -91,3 +91,5 @@ export const errorHandler = (err, req, res, next) => {
     requestId: req.id,
   });
 };
+
+console.error('ACTUAL ERROR:', err);

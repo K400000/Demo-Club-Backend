@@ -25,6 +25,8 @@ jobs:
 
       - name: Generate Prisma Client
         run: npx prisma generate
+        env:
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/club_db?schema=public"
 
       - name: Syntax & Build Check
         run: npm run check

@@ -4,6 +4,7 @@ import { AppError } from '../utils/AppError.js'; // เช็ก path ให้�
 import { logger } from '../lib/logger.js';
 
 export const errorHandler = (err, req, res, next) => {
+  console.error('ACTUAL ERROR:', err);
   const log = req.log || logger;
 
   // 1. Multer Upload Error (400)
@@ -91,5 +92,3 @@ export const errorHandler = (err, req, res, next) => {
     requestId: req.id,
   });
 };
-
-console.error('ACTUAL ERROR:', err);

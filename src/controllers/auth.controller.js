@@ -179,7 +179,17 @@ export const refresh = async(req, res, next) => {
         res.cookie('access_token', newAccessToken, accessCookieOptions);
         res.cookie('refresh_token', newRefreshToken, refreshCookieOptions);
 
-        res.status(200).json({ message: 'Token refreshed successfully'});
+        res.status(200).json({
+            message: 'Token refreshed successfully',
+            data: {
+                id: member.id,
+                email: member.email,
+                name: member.name,
+                role: member.role,
+                club_id: member.club_id,
+            },
+        });
+
     } catch(err) {
         next(err)
     }

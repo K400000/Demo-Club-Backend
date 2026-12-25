@@ -20,11 +20,6 @@ import swaggerSpec from './config/swagger.js';
 const app = express();
 
 app.set('trust proxy', 1);
-
-if (process.env.NODE_ENV !== 'test') {
-    app.use(pinoHttp({ logger }));
-}
-
 app.use(helmet());
 
 app.use(cors({

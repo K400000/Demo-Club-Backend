@@ -10,6 +10,21 @@ jobs:
   check:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: club_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -26,14 +41,19 @@ jobs:
       - name: Generate Prisma Client
         run: npx prisma generate
         env:
-          DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/dummy"
+          DATABASE_URL: "postgresql://postgres:password@localhost:5432/club_test"
+
+      - name: Push Prisma schema to test DB
+        run: npx prisma db push --accept-data-loss
+        env:
+          DATABASE_URL: "postgresql://postgres:password@localhost:5432/club_test"
 
       - name: Run tests
         run: npm test
         env:
           NODE_ENV: test
-          DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/dummy"
-          JWT_SECRET: "test-access-secret"
+          DATABASE_URL: "postgresql://postgres:password@localhost:5432/club_test"
+          JWT_SECRET: "test-jwt-secret"
+          JWT_ACCESS_SECRET: "test-access-secret"
           JWT_REFRESH_SECRET: "test-refresh-secret"
           CORS_ORIGIN: "http://localhost:5173"
-
